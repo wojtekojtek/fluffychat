@@ -150,7 +150,22 @@ class NotificationService: UNNotificationServiceExtension {
         Task {
             do {
                 let client = try await getMatrixClient(clientName: clientName)
-                var event = try await downloadEvent(client: client, roomId: roomId, eventId: eventId)
+                let eventData = try await downloadEvent(client: client, roomId: roomId, eventId: eventId)
+                var event = try JSONDecoder().decode(MatrixEventJson.self, from: eventData)
+
+                // Pass the raw (maybe encrypted) event to the Dart SDK so it does not download it again.
+                // Content as JSON string because userInfo only supports plist types (no null):
+                if let json = try JSONSerialization.jsonObject(with: eventData) as? [String: Any],
+                    let content = json["content"]
+                {
+                    bestAttemptContent.userInfo["content"] = String(
+                        decoding: try JSONSerialization.data(withJSONObject: content),
+                        as: UTF8.self
+                    )
+                    bestAttemptContent.userInfo["type"] = event.type
+                    bestAttemptContent.userInfo["sender"] = event.sender
+                }
+
                 if event.type == "m.room.encrypted" {
                     do {
                         event = try decryptEvent(event: event, database: database, roomId: roomId, userId: client.userId)
@@ -245,16 +260,13 @@ class NotificationService: UNNotificationServiceExtension {
         client: MatrixClient,
         roomId: String,
         eventId: String
-    ) async throws -> MatrixEventJson {
+    ) async throws -> Data {
         let url = client.homeserver
             .appendingPathComponent("_matrix/client/v3/rooms")
             .appendingPathComponent(roomId)
             .appendingPathComponent("event")
             .appendingPathComponent(eventId)
-        return try JSONDecoder().decode(
-            MatrixEventJson.self,
-            from: await httpRequest(url, headers: ["Authorization": "Bearer \(client.accessToken)"])
-        )
+        return try await httpRequest(url, headers: ["Authorization": "Bearer \(client.accessToken)"])
     }
 
     override func serviceExtensionTimeWillExpire() {
