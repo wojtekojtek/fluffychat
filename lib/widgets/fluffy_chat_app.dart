@@ -86,16 +86,23 @@ class FluffyChatApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ThemeBuilder(
-      builder: (context, themeMode, primaryColor) => MaterialApp.router(
+      builder: (context, themeMode, primaryColor, lightDynamic, darkDynamic) =>
+          MaterialApp.router(
         title: AppSettings.applicationName.value,
         themeMode: themeMode,
         debugShowCheckedModeBanner: false,
         locale: locale,
-        theme: FluffyThemes.buildTheme(context, Brightness.light, primaryColor),
+        theme: FluffyThemes.buildTheme(
+          context,
+          Brightness.light,
+          primaryColor,
+          lightDynamic,
+        ),
         darkTheme: FluffyThemes.buildTheme(
           context,
           Brightness.dark,
           primaryColor,
+          darkDynamic,
         ),
         scrollBehavior: CustomScrollBehavior(),
         localizationsDelegates: [

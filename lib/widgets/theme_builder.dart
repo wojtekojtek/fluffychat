@@ -15,6 +15,8 @@ class ThemeBuilder extends StatefulWidget {
     BuildContext context,
     ThemeMode themeMode,
     Color? primaryColor,
+    ColorScheme? lightDynamic,
+    ColorScheme? darkDynamic,
   )
   builder;
 
@@ -95,8 +97,8 @@ class ThemeController extends State<ThemeBuilder> {
     return Provider(
       create: (_) => this,
       child: DynamicColorBuilder(
-        builder: (light, _) =>
-            widget.builder(context, themeMode, primaryColor ?? light?.primary),
+        builder: (light, dark) =>
+            widget.builder(context, themeMode, primaryColor, light, dark),
       ),
     );
   }

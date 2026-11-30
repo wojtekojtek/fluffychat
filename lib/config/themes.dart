@@ -6,6 +6,7 @@
 import 'package:fluffychat/config/app_config.dart';
 import 'package:fluffychat/config/setting_keys.dart';
 import 'package:flutter/services.dart';
+import 'package:material_color_utilities/material_color_utilities.dart';
 import 'package:material_ui/material_ui.dart';
 
 abstract class FluffyThemes {
@@ -40,16 +41,34 @@ abstract class FluffyThemes {
   static const Duration animationDuration = Duration(milliseconds: 250);
   static const Curve animationCurve = Curves.easeInOut;
 
+  static ColorScheme _monetSurfaces(ColorScheme s) {
+    final hct = Hct.fromInt(s.surface.toARGB32());
+    Color tone(double t) => Color(Hct.from(hct.hue, hct.chroma, t).toInt());
+    final dark = s.brightness == Brightness.dark;
+    return s.copyWith(
+      surfaceDim: tone(dark ? 6 : 87),
+      surfaceBright: tone(dark ? 24 : 98),
+      surfaceContainerLowest: tone(dark ? 4 : 100),
+      surfaceContainerLow: tone(dark ? 10 : 96),
+      surfaceContainer: tone(dark ? 12 : 94),
+      surfaceContainerHigh: tone(dark ? 17 : 92),
+      surfaceContainerHighest: tone(dark ? 22 : 90),
+    );
+  }
+
   static ThemeData buildTheme(
     BuildContext context,
     Brightness brightness, [
     Color? seed,
+    ColorScheme? dynamicScheme,
   ]) {
-    final colorScheme = ColorScheme.fromSeed(
-      brightness: brightness,
-      seedColor: seed ?? Color(AppSettings.colorSchemeSeedInt.value),
-      dynamicSchemeVariant: DynamicSchemeVariant.rainbow,
-    );
+    final colorScheme = seed == null && dynamicScheme != null
+        ? _monetSurfaces(dynamicScheme)
+        : ColorScheme.fromSeed(
+            brightness: brightness,
+            seedColor: seed ?? Color(AppSettings.colorSchemeSeedInt.value),
+            dynamicSchemeVariant: DynamicSchemeVariant.rainbow,
+          );
     final isColumnMode = FluffyThemes.isColumnMode(context);
     final dividerColor = brightness == Brightness.dark
         ? colorScheme.surfaceContainerHighest
@@ -147,9 +166,11 @@ extension BubbleColorTheme on ThemeData {
       ? colorScheme.onPrimary
       : colorScheme.onPrimaryContainer;
 
-  Color get secondaryBubbleColor => HSLColor.fromColor(
+  Color get secondaryBubbleColor => Color.lerp(
+    bubbleColor,
     brightness == Brightness.light
         ? colorScheme.tertiary
         : colorScheme.tertiaryContainer,
-  ).withSaturation(0.5).toColor();
+    0.35,
+  )!;
 }
