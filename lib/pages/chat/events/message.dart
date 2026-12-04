@@ -13,6 +13,7 @@ import 'package:fluffychat/l10n/l10n.dart';
 import 'package:fluffychat/utils/adaptive_bottom_sheet.dart';
 import 'package:fluffychat/utils/date_time_extension.dart';
 import 'package:fluffychat/utils/file_description.dart';
+import 'package:fluffychat/utils/matrix_sdk_extensions/filtered_timeline_extension.dart';
 import 'package:fluffychat/utils/matrix_sdk_extensions/matrix_locals.dart';
 import 'package:fluffychat/utils/string_color.dart';
 import 'package:fluffychat/widgets/avatar.dart';
@@ -537,6 +538,25 @@ class Message extends StatelessWidget {
                                               selected: selected,
                                               bigEmojis: bigEmojis,
                                             ),
+                                            if (event.isUnsent(timeline))
+                                              Padding(
+                                                padding:
+                                                    const EdgeInsets.fromLTRB(
+                                                      12,
+                                                      0,
+                                                      12,
+                                                      6,
+                                                    ),
+                                                child: Text(
+                                                  '🗑️ Unsent',
+                                                  style: TextStyle(
+                                                    fontSize: 11,
+                                                    color: textColor.withAlpha(
+                                                      150,
+                                                    ),
+                                                  ),
+                                                ),
+                                              ),
                                           ],
                                         ),
                                       ),

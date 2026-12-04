@@ -25,12 +25,20 @@ extension VisibleInGuiExtension on List<Event> {
   }).toList();
 }
 
+const unsentRelType = 'pl.wojtekojtek.deleted';
+
+extension UnsentExtension on Event {
+  bool isUnsent(Timeline timeline) =>
+      aggregatedEvents(timeline, unsentRelType).isNotEmpty;
+}
+
 extension IsStateExtension on Event {
   bool get isVisibleInGui =>
       // always filter out edit and reaction relationships
       !{
         RelationshipTypes.edit,
         RelationshipTypes.reaction,
+        unsentRelType,
       }.contains(relationshipType) &&
       // always filter out m.key.* and other known but unimportant events
       !isKnownHiddenStates &&
